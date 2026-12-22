@@ -1,0 +1,931 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>دليل عناصر Rust</title>
+
+  <style>
+    :root {
+      --bg: #17191b;
+      --surface: #222528;
+      --surface-hover: #292d30;
+      --line: #363a3e;
+      --text: #f3f1ed;
+      --muted: #a6aaad;
+      --accent: #ce4b31;
+      --accent-dark: #9f3625;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 80% 0%, #29231f 0, transparent 36rem),
+        var(--bg);
+      color: var(--text);
+      font-family: Tahoma, Arial, sans-serif;
+    }
+
+    button, input, select { font: inherit; }
+
+    .topbar {
+      border-bottom: 1px solid var(--line);
+      background: rgba(24, 26, 28, .92);
+    }
+
+    .topbar-inner, .wrap {
+      width: min(1380px, calc(100% - 32px));
+      margin-inline: auto;
+    }
+
+    .topbar-inner {
+      min-height: 66px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      color: var(--text);
+      font-weight: bold;
+      font-size: 19px;
+      text-decoration: none;
+    }
+
+    .brand span { color: var(--accent); }
+
+    .top-note, .muted { color: var(--muted); }
+
+    .hero {
+      margin: 30px 0 26px;
+      padding: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      background: linear-gradient(120deg, #292a29, #202326);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+
+    .hero .eyebrow {
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: bold;
+      margin: 0 0 8px;
+    }
+
+    .hero h1 {
+      margin: 0 0 9px;
+      font-size: clamp(25px, 4vw, 38px);
+    }
+
+    .hero p:last-child {
+      color: var(--muted);
+      margin: 0;
+      line-height: 1.8;
+    }
+
+    .hero-count {
+      min-width: 120px;
+      padding: 16px;
+      text-align: center;
+      background: #191b1d;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+
+    .hero-count strong {
+      display: block;
+      color: var(--accent);
+      font-size: 27px;
+    }
+
+    .hero-count span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .sidebar, .content {
+      background: rgba(34, 37, 40, .86);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+    }
+
+    .sidebar { padding: 18px; }
+
+    .sidebar h2 {
+      margin: 0 0 5px;
+      font-size: 17px;
+    }
+
+    .sidebar p {
+      margin: 0 0 15px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .category-list {
+      display: grid;
+      gap: 6px;
+    }
+
+    .category-button {
+      width: 100%;
+      padding: 10px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--text);
+      text-align: right;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .category-button:hover,
+    .category-button.active {
+      background: #302724;
+      border-color: #5b352d;
+    }
+
+    .category-button.active { color: #ff9a7d; }
+
+    .category-count {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .content { padding: 18px; min-width: 0; }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: minmax(200px, 1fr) auto;
+      gap: 12px;
+    }
+
+    .search-box, .sort-box {
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 13px;
+      background: #191b1d;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+
+    .search-box span { color: var(--accent); font-size: 20px; }
+
+    .search-box input {
+      width: 100%;
+      color: var(--text);
+      background: transparent;
+      border: 0;
+      outline: 0;
+    }
+
+    .sort-box {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .sort-box select {
+      max-width: 170px;
+      color: var(--text);
+      background: transparent;
+      border: 0;
+      outline: 0;
+      cursor: pointer;
+    }
+
+    .sort-box option {
+      color: var(--text);
+      background: var(--surface);
+    }
+
+    .result-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 15px 1px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .item-card {
+      width: 100%;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      color: var(--text);
+      text-align: right;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      cursor: pointer;
+      transition: transform .16s ease, border-color .16s ease, background .16s ease;
+    }
+
+    .item-card:hover {
+      transform: translateY(-3px);
+      background: var(--surface-hover);
+      border-color: var(--accent);
+    }
+
+    .item-card:focus-visible, .category-button:focus-visible {
+      outline: 2px solid #ff8a6a;
+      outline-offset: 2px;
+    }
+
+    .image-box {
+      min-height: 112px;
+      display: grid;
+      place-items: center;
+      background: #1b1d1f;
+      border-radius: 9px;
+    }
+
+    .image-box img {
+      width: 96px;
+      height: 96px;
+      object-fit: contain;
+    }
+
+    .item-name, .item-name-ar {
+      display: block;
+      overflow-wrap: anywhere;
+    }
+
+    .item-name {
+      font-size: 13px;
+      font-weight: bold;
+      direction: ltr;
+      text-align: right;
+    }
+
+    .item-name-ar {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .rarity-badge {
+      align-self: flex-start;
+      padding: 4px 8px;
+      color: #c4c7c9;
+      background: #33373a;
+      border-radius: 20px;
+      font-size: 11px;
+    }
+
+    .rarity-badge.common { color: #a9d995; background: #263628; }
+    .rarity-badge.uncommon { color: #80c9aa; background: #20342e; }
+    .rarity-badge.rare { color: #86baff; background: #202e43; }
+    .rarity-badge.epic { color: #d3a0ff; background: #342742; }
+    .rarity-badge.legendary { color: #ffcf75; background: #40331f; }
+
+    .empty-state, .notice {
+      padding: 22px;
+      color: var(--muted);
+      text-align: center;
+      background: #191b1d;
+      border: 1px dashed var(--line);
+      border-radius: 12px;
+    }
+
+    .notice {
+      margin-bottom: 14px;
+      color: #ffb5a4;
+      text-align: right;
+      border-color: #743f35;
+    }
+
+    footer {
+      padding: 22px 0 30px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    dialog {
+      width: min(760px, calc(100% - 24px));
+      max-height: 88vh;
+      padding: 0;
+      overflow: hidden;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid #4a4d50;
+      border-radius: 16px;
+    }
+
+    dialog::backdrop { background: rgba(0, 0, 0, .78); }
+
+    .dialog-scroll {
+      max-height: 88vh;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .dialog-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .dialog-top h2 { margin: 0; font-size: 17px; }
+
+    .close-button {
+      width: 36px;
+      height: 36px;
+      color: var(--text);
+      background: #33373a;
+      border: 0;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 22px;
+    }
+
+    .detail-hero {
+      display: grid;
+      grid-template-columns: 130px minmax(0, 1fr);
+      gap: 18px;
+      align-items: center;
+      padding: 20px 0;
+    }
+
+    .detail-image-box {
+      min-height: 130px;
+      display: grid;
+      place-items: center;
+      background: #191b1d;
+      border-radius: 12px;
+    }
+
+    .detail-image-box img {
+      width: 112px;
+      height: 112px;
+      object-fit: contain;
+    }
+
+    .detail-title {
+      margin: 0 0 6px;
+      direction: ltr;
+      text-align: right;
+    }
+
+    .detail-ar { margin: 0 0 8px; color: var(--muted); }
+
+    .shortname {
+      margin: 0;
+      color: #e6a18f;
+      direction: ltr;
+      text-align: right;
+      font-family: monospace;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 9px;
+      margin-bottom: 17px;
+    }
+
+    .stat-card {
+      padding: 12px;
+      background: #191b1d;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+
+    .stat-label {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .stat-value { overflow-wrap: anywhere; }
+
+    .detail-sections {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .detail-section {
+      padding: 14px;
+      background: #1b1d1f;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+    }
+
+    .detail-section h3 {
+      margin: 0 0 12px;
+      color: #ff9a7d;
+      font-size: 15px;
+    }
+
+    .recipe-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .recipe-chip {
+      padding: 6px 8px;
+      color: #ddd;
+      background: #303437;
+      border-radius: 7px;
+      font-size: 12px;
+    }
+
+    .detail-list {
+      display: grid;
+      gap: 7px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid #303437;
+      font-size: 13px;
+    }
+
+    .detail-row:last-child { padding-bottom: 0; border-bottom: 0; }
+    .row-amount { color: #ffb09a; white-space: nowrap; }
+
+    @media (max-width: 800px) {
+      .layout { grid-template-columns: 1fr; }
+
+      .category-list {
+        grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .top-note { display: none; }
+      .hero { padding: 20px; align-items: flex-start; }
+      .hero-count { min-width: 82px; padding: 12px 8px; }
+      .toolbar { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .content { padding: 12px; }
+      .detail-hero { grid-template-columns: 90px minmax(0, 1fr); gap: 12px; }
+      .detail-image-box { min-height: 90px; }
+      .detail-image-box img { width: 78px; height: 78px; }
+      .detail-sections { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#">Rust <span>Items</span></a>
+      <span class="top-note">دليل العناصر والتصنيفات</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">دليل عناصر Rust</p>
+        <h1>ابحث عن العناصر ومعلوماتها</h1>
+        <p>تصفّح العناصر، وابحث عنها، واعرض تفاصيل التصنيع والتفكيك.</p>
+      </div>
+      <div class="hero-count">
+        <strong id="totalCount">0</strong>
+        <span>عنصر في القائمة</span>
+      </div>
+    </section>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <h2>التصنيفات</h2>
+        <p>اختر تصنيفًا لتصفية العناصر</p>
+        <nav id="categoryList" class="category-list" aria-label="تصنيفات العناصر"></nav>
+      </aside>
+
+      <section class="content">
+        <div class="toolbar">
+          <label class="search-box">
+            <span aria-hidden="true">⌕</span>
+            <input id="search" type="search" placeholder="ابحث بالاسم أو الاسم البرمجي...">
+          </label>
+
+          <label class="sort-box" for="sort">
+            ترتيب حسب
+            <select id="sort">
+              <option value="name-asc">الاسم: أ إلى ي</option>
+              <option value="name-desc">الاسم: ي إلى أ</option>
+              <option value="category">التصنيف</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="result-line">
+          <span id="resultCount">جارٍ تحميل العناصر...</span>
+          <span>اضغط على بطاقة لعرض التفاصيل</span>
+        </div>
+
+        <div id="loadError" class="notice" role="alert" hidden></div>
+        <div id="grid" class="grid"></div>
+      </section>
+    </div>
+
+    <footer>
+      تُحمّل بيانات العناصر من ملف <code>items.json</code>، والصور من مجلد <code>images</code>.
+      أضف بيانات الوصفات والأسعار من مصدر موثوق قبل نشرها.
+    </footer>
+  </main>
+
+  <dialog id="detailDialog" aria-labelledby="dialogTitle">
+    <div class="dialog-scroll">
+      <div class="dialog-top">
+        <h2 id="dialogTitle">تفاصيل العنصر</h2>
+        <button id="closeDialog" class="close-button" type="button" aria-label="إغلاق">×</button>
+      </div>
+      <div id="detailBody"></div>
+    </div>
+  </dialog>
+
+  <script>
+    "use strict";
+
+    const $ = (selector, root = document) => root.querySelector(selector);
+    const state = { items: [], category: "الكل" };
+    const dialog = $("#detailDialog");
+
+    const placeholder =
+      "data:image/svg+xml;charset=UTF-8," +
+      encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100">' +
+        '<rect width="100" height="100" rx="12" fill="#303437"/>' +
+        '<text x="50" y="59" text-anchor="middle" font-size="28" fill="#888">?</text>' +
+        '</svg>'
+      );
+
+    function el(tag, className = "", text = null) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== null && text !== undefined) node.textContent = String(text);
+      return node;
+    }
+
+    function imagePath(item) {
+      return item.image || `./images/${encodeURIComponent(item.shortname)}.png`;
+    }
+
+    function makeImage(item, className) {
+      const img = el("img", className);
+      img.src = imagePath(item);
+      img.alt = item.nameAr ? `${item.name} — ${item.nameAr}` : item.name;
+      img.loading = "lazy";
+      img.onerror = () => {
+        img.onerror = null;
+        img.src = placeholder;
+      };
+      return img;
+    }
+
+    function rarityClass(rarity) {
+      const value = String(rarity || "").toLowerCase();
+
+      if (value.includes("uncommon") || value.includes("غير شائع")) return "uncommon";
+      if (value.includes("legendary") || value.includes("أسطوري")) return "legendary";
+      if (value.includes("epic") || value.includes("ملحمي")) return "epic";
+      if (value.includes("rare") || value.includes("نادر")) return "rare";
+      if (value.includes("common") || value.includes("شائع")) return "common";
+
+      return "";
+    }
+
+    function createCard(item) {
+      const card = el("button", "item-card");
+      card.type = "button";
+      card.addEventListener("click", () => openDetails(item));
+
+      const imageBox = el("span", "image-box");
+      imageBox.append(makeImage(item, ""));
+      card.append(imageBox);
+
+      const textBox = el("span", "item-text");
+      textBox.append(el("span", "item-name", item.name));
+
+      if (item.nameAr) {
+        textBox.append(el("span", "item-name-ar", item.nameAr));
+      }
+
+      card.append(textBox);
+
+      const rarity = item.rarity || "الندرة غير محددة";
+      card.append(el("span", `rarity-badge ${rarityClass(rarity)}`, rarity));
+
+      return card;
+    }
+
+    function renderCategories() {
+      const list = $("#categoryList");
+      list.replaceChildren();
+
+      const categories = [...new Set(state.items.map(item => item.category || "أخرى"))]
+        .sort((a, b) => a.localeCompare(b, "ar"));
+
+      const allCategories = ["الكل", ...categories];
+
+      allCategories.forEach(category => {
+        const button = el("button", "category-button");
+        button.type = "button";
+        button.classList.toggle("active", state.category === category);
+        button.setAttribute("aria-pressed", String(state.category === category));
+
+        const count = category === "الكل"
+          ? state.items.length
+          : state.items.filter(item => (item.category || "أخرى") === category).length;
+
+        button.append(
+          el("span", "", category),
+          el("span", "category-count", count.toLocaleString("ar"))
+        );
+
+        button.addEventListener("click", () => {
+          state.category = category;
+          renderCategories();
+          renderItems();
+        });
+
+        list.append(button);
+      });
+    }
+
+    function compareText(a, b, locale = "en") {
+      return String(a || "").localeCompare(String(b || ""), locale, { sensitivity: "base" });
+    }
+
+    function renderItems() {
+      const query = $("#search").value.trim().toLocaleLowerCase();
+      const sortMode = $("#sort").value;
+
+      const filtered = state.items.filter(item => {
+        const matchesCategory =
+          state.category === "الكل" || (item.category || "أخرى") === state.category;
+
+        const searchable = [
+          item.shortname, item.name, item.nameAr, item.category, item.rarity
+        ].join(" ").toLocaleLowerCase();
+
+        return matchesCategory && searchable.includes(query);
+      });
+
+      filtered.sort((a, b) => {
+        if (sortMode === "name-desc") return compareText(b.name, a.name);
+        if (sortMode === "category") {
+          return compareText(a.category, b.category, "ar") || compareText(a.name, b.name);
+        }
+        return compareText(a.name, b.name);
+      });
+
+      $("#totalCount").textContent = state.items.length.toLocaleString("ar");
+      $("#resultCount").textContent =
+        `${filtered.length.toLocaleString("ar")} نتيجة من ${state.items.length.toLocaleString("ar")} عنصر`;
+
+      const grid = $("#grid");
+      grid.replaceChildren();
+
+      if (filtered.length === 0) {
+        grid.append(el("p", "empty-state", "لا توجد عناصر تطابق البحث."));
+        return;
+      }
+
+      filtered.forEach(item => grid.append(createCard(item)));
+    }
+
+    function formatPrice(value) {
+      if (value === null || value === undefined || value === "") return "غير محدد";
+
+      if (typeof value === "object") {
+        const amount = value.amount ?? value.value;
+        if (amount === null || amount === undefined || amount === "") return "غير محدد";
+        return `${amount} ${value.currency || ""}`.trim();
+      }
+
+      return String(value);
+    }
+
+    function formatDamage(value) {
+      if (value === null || value === undefined || value === "") return "غير متوفر";
+
+      if (Array.isArray(value)) {
+        if (value.length === 0) return "غير متوفر";
+        return value.map(entry => {
+          if (entry === null || typeof entry !== "object") return String(entry);
+          return `${entry.label || entry.name || "الضرر"}: ${entry.value ?? "غير متوفر"}`;
+        }).join("، ");
+      }
+
+      if (typeof value === "object") {
+        return Object.entries(value)
+          .map(([key, val]) => `${key}: ${val}`)
+          .join("، ");
+      }
+
+      return String(value);
+    }
+
+    function addStat(container, label, value) {
+      const card = el("div", "stat-card");
+      card.append(
+        el("span", "stat-label", label),
+        el("span", "stat-value", value || "غير متوفر")
+      );
+      container.append(card);
+    }
+
+    function formatDuration(seconds) {
+      const value = Number(seconds);
+      if (!Number.isFinite(value)) return "غير محدد";
+      if (value < 60) return `${value} ثانية`;
+
+      const minutes = Math.floor(value / 60);
+      const remainingSeconds = value % 60;
+
+      return remainingSeconds
+        ? `${minutes} دقيقة و${remainingSeconds} ثانية`
+        : `${minutes} دقيقة`;
+    }
+
+    function makeIngredientList(entries, emptyMessage) {
+      if (!Array.isArray(entries) || entries.length === 0) {
+        return el("p", "muted", emptyMessage);
+      }
+
+      const list = el("ul", "detail-list");
+
+      entries.forEach(rawEntry => {
+        const entry = typeof rawEntry === "string" ? { name: rawEntry } : (rawEntry || {});
+        const row = el("li", "detail-row");
+
+        const name = entry.nameAr || entry.name || entry.shortname || entry.item || "عنصر";
+        const amount = entry.amount ?? entry.quantity;
+
+        row.append(
+          el("span", "row-name", name),
+          el("span", "row-amount", amount === null || amount === undefined ? "—" : `× ${amount}`)
+        );
+
+        list.append(row);
+      });
+
+      return list;
+    }
+
+    function makeCraftingSection(item) {
+      const section = el("section", "detail-section");
+      section.append(el("h3", "", "التصنيع"));
+
+      const crafting = item.crafting;
+
+      if (!crafting) {
+        section.append(el("p", "muted", "لم تُضف بيانات التصنيع لهذا العنصر."));
+        return section;
+      }
+
+      const summary = el("div", "recipe-summary");
+
+      if (crafting.output !== null && crafting.output !== undefined) {
+        summary.append(
+          el("span", "recipe-chip", `الناتج: ${crafting.output} × ${item.nameAr || item.name}`)
+        );
+      }
+
+      if (crafting.seconds !== null && crafting.seconds !== undefined) {
+        summary.append(
+          el("span", "recipe-chip", `الوقت: ${formatDuration(crafting.seconds)}`)
+        );
+      }
+
+      if (summary.childNodes.length) section.append(summary);
+
+      section.append(
+        makeIngredientList(crafting.ingredients, "لم تُضف مكونات التصنيع.")
+      );
+
+      return section;
+    }
+
+    function makeRecyclingSection(item) {
+      const section = el("section", "detail-section");
+      section.append(el("h3", "", "إعادة التدوير"));
+
+      const outputs = Array.isArray(item.recycling)
+        ? item.recycling
+        : (Array.isArray(item.recycle) ? item.recycle : []);
+
+      section.append(
+        makeIngredientList(outputs, "لم تُضف بيانات إعادة التدوير.")
+      );
+
+      return section;
+    }
+
+    function openDetails(item) {
+      const body = $("#detailBody");
+      body.replaceChildren();
+
+      const hero = el("div", "detail-hero");
+      const imageBox = el("div", "detail-image-box");
+      imageBox.append(makeImage(item, ""));
+      hero.append(imageBox);
+
+      const intro = el("div", "detail-intro");
+      intro.append(
+        el("h3", "detail-title", item.name),
+        el("p", "detail-ar", item.nameAr || "—"),
+        el("p", "shortname", item.shortname)
+      );
+      hero.append(intro);
+      body.append(hero);
+
+      const stats = el("div", "stats-grid");
+      addStat(stats, "التصنيف", item.category || "أخرى");
+      addStat(stats, "الندرة", item.rarity || "غير محددة");
+      addStat(stats, "السعر", formatPrice(item.price));
+      addStat(stats, "الضرر", formatDamage(item.damage));
+      body.append(stats);
+
+      const sections = el("div", "detail-sections");
+      sections.append(makeCraftingSection(item), makeRecyclingSection(item));
+      body.append(sections);
+
+      dialog.showModal();
+    }
+
+    async function loadItems() {
+      try {
+        const response = await fetch("./items.json", { cache: "no-store" });
+        if (!response.ok) throw new Error("تعذر فتح items.json");
+
+        const data = await response.json();
+        if (!Array.isArray(data)) throw new Error("يجب أن يكون items.json قائمة عناصر");
+
+        state.items = data
+          .filter(item => item && item.shortname)
+          .map(item => ({
+            ...item,
+            shortname: String(item.shortname),
+            name: String(item.name || item.shortname),
+            nameAr: String(item.nameAr || ""),
+            category: String(item.category || "أخرى")
+          }));
+
+        $("#loadError").hidden = true;
+        renderCategories();
+        renderItems();
+      } catch (error) {
+        $("#loadError").hidden = false;
+        $("#loadError").textContent =
+          "تعذر تحميل items.json. شغّل الموقع عبر خادم محلي، ولا تفتحه بالنقر المزدوج على index.html.";
+        $("#resultCount").textContent = "تعذر تحميل قائمة العناصر";
+      }
+    }
+
+    $("#search").addEventListener("input", renderItems);
+    $("#sort").addEventListener("change", renderItems);
+    $("#closeDialog").addEventListener("click", () => dialog.close());
+
+    dialog.addEventListener("click", event => {
+      if (event.target === dialog) dialog.close();
+    });
+
+    loadItems();
+  </script>
+</body>
+</html>
